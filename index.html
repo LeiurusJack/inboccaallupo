@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>In bocca al lupo, Übermensch!</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&family=Playfair+Display:ital,wght@0,600;1,600&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.2/dist/confetti.browser.min.js"></script>
+    
+    <style>
+        :root {
+            --bg-dark: #0f172a;
+            --bg-accent: #1e1b4b;
+            --text-main: #f8fafc;
+            --gold-accent: #fbbf24;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, var(--bg-dark) 0%, var(--bg-accent) 100%);
+            color: var(--text-main);
+            overflow: hidden;
+            height: 100vh;
+            width: 100vw;
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .title-font { font-family: 'Playfair Display', serif; }
+
+        /* Galaxy Background (integrato dalla prima versione) */
+        #galaxy-container {
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: radial-gradient(circle at center, #0B001A 0%, #000 100%);
+            z-index: 50;
+            opacity: 0;
+            transition: opacity 2s ease-in-out;
+            pointer-events: none;
+            overflow: hidden;
+            display: none;
+        }
+
+        .philosopher {
+            position: absolute;
+            font-family: 'Playfair Display', serif;
+            font-style: italic;
+            font-size: 2.5rem;
+            white-space: nowrap;
+            text-shadow: 0 0 15px rgba(255,255,255,0.6), 0 0 30px rgba(139, 92, 246, 0.8);
+            animation: flyPast 5s ease-in forwards;
+            transform-origin: center center;
+            opacity: 0;
+        }
+
+        .star {
+            position: absolute;
+            background: white;
+            border-radius: 50%;
+            animation: flyPast 3s linear forwards;
+            opacity: 0.8;
+        }
+
+        @keyframes flyPast {
+            0% { transform: translate(-50%, -50%) scale(0.01); opacity: 0; }
+            10% { opacity: 1; }
+            80% { opacity: 1; }
+            100% { transform: translate(calc(-50% + var(--tx)), calc(-50% + var(--ty))) scale(6); opacity: 0; }
+        }
+
+        /* UI Scene */
+        .scene {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 2rem;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 1s ease-in-out, transform 1s cubic-bezier(0.4, 0, 0.2, 1);
+            transform: translateY(20px);
+            z-index: 10;
+        }
+
+        .scene.active { opacity: 1; pointer-events: auto; transform: translateY(0); }
+
+        .glow-btn {
+            position: relative;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(251, 191, 36, 0.3);
+            color: var(--gold-accent);
+            padding: 1rem 2.5rem;
+            border-radius: 9999px;
+            font-size: 1.125rem;
+            font-weight: 600;
+            cursor: pointer;
+            backdrop-filter: blur(10px);
+            transition: all 0.3s ease;
+        }
+
+        .glow-btn:hover { background: rgba(251, 191, 36, 0.1); border-color: var(--gold-accent); }
+
+        .typewriter-text {
+            overflow: hidden;
+            border-right: .15em solid var(--gold-accent);
+            white-space: nowrap;
+            width: 0;
+        }
+
+        .typewriter-ready { animation: typing 2.5s steps(30, end) forwards, blink-caret .75s step-end infinite; }
+
+        @keyframes typing { from { width: 0 } to { width: 100% } }
+        @keyframes blink-caret { from, to { border-color: transparent } 50% { border-color: var(--gold-accent); } }
+
+        .launch { animation: launchAnim 2s ease-in forwards; }
+        @keyframes launchAnim { 0% { transform: translateY(0); } 100% { transform: translateY(-200vh) scale(0.5); } }
+    </style>
+</head>
+<body>
+
+    <!-- Galassia di sfondo -->
+    <div id="galaxy-container"></div>
+
+    <!-- Scene -->
+    <div id="scene1" class="scene active text-center">
+        <i data-lucide="graduation-cap" class="w-20 h-20 mx-auto text-amber-400 mb-6"></i>
+        <p class="text-sm tracking-widest text-slate-400 uppercase mb-2">Esame di Stato 2026</p>
+        <h1 class="title-font text-5xl md:text-7xl font-bold mb-8 text-transparent bg-clip-text bg-gradient-to-r from-amber-200 to-amber-500">
+            Übermensch
+        </h1>
+        <div class="h-10 mb-12">
+            <h2 id="typewriter" class="text-xl md:text-2xl font-light text-slate-300 typewriter-text inline-block">Ci siamo. È il momento.</h2>
+        </div>
+        <button onclick="nextScene(2)" class="glow-btn">Inizia il viaggio</button>
+    </div>
+
+    <div id="scene2" class="scene text-center max-w-xl mx-auto">
+        <div class="text-lg md:text-2xl font-light leading-relaxed text-slate-200 space-y-6 mb-12">
+            <p>Non ti dirò "stai tranquillo", perché è impossibile. Ma ti dico: <strong class="text-amber-400">sei pronto molto più di quanto credi.</strong></p>
+            <p>Vai lì, respira, guarda la commissione negli occhi e fagli vedere chi è Übermensch.</p>
+        </div>
+        <button onclick="nextScene(3)" class="glow-btn">Andiamo!</button>
+    </div>
+
+    <div id="scene3" class="scene text-center">
+        <h2 class="title-font text-4xl font-bold mb-16 text-amber-400">In bocca al lupo!</h2>
+        <div id="rocket" class="text-6xl cursor-pointer hover:scale-110 transition-transform" onclick="launchRocket()">🚀</div>
+        <p id="rocket-hint" class="mt-4 text-sm text-slate-500 animate-pulse">Clicca per partire</p>
+    </div>
+
+    <script>
+        lucide.createIcons();
+
+        setTimeout(() => document.getElementById('typewriter').classList.add('typewriter-ready'), 1000);
+
+        function nextScene(sceneNumber) {
+            document.querySelectorAll('.scene').forEach(s => s.classList.remove('active'));
+            document.getElementById(`scene${sceneNumber}`).classList.add('active');
+        }
+
+        function launchRocket() {
+            const rocket = document.getElementById('rocket');
+            const hint = document.getElementById('rocket-hint');
+            hint.style.opacity = '0';
+            rocket.classList.add('launch');
+
+            // Confetti
+            const duration = 5 * 1000;
+            const animationEnd = Date.now() + duration;
+            const defaults = { startVelocity: 30, spread: 360, ticks: 60, zIndex: 100 };
+            
+            const interval = setInterval(function() {
+                const timeLeft = animationEnd - Date.now();
+                if (timeLeft <= 0) return clearInterval(interval);
+                const particleCount = 50 * (timeLeft / duration);
+                confetti(Object.assign({}, defaults, { particleCount, origin: { x: Math.random(), y: Math.random() - 0.2 }, colors: ['#fbbf24', '#ffffff', '#8b5cf6'] }));
+            }, 250);
+
+            // Attiva la Galassia
+            setTimeout(() => {
+                const galaxy = document.getElementById('galaxy-container');
+                galaxy.style.display = 'block';
+                void galaxy.offsetWidth;
+                galaxy.style.opacity = '1';
+                startGalaxy();
+            }, 1000);
+        }
+
+        function startGalaxy() {
+            const galaxy = document.getElementById('galaxy-container');
+            const philosophers = ["Nietzsche", "Kant", "Platone", "Aristotele", "Schopenhauer", "Hegel", "Kierkegaard", "Cartesio", "Spinoza", "Marx", "Sartre", "Heidegger", "Socrate", "Epicuro"];
+
+            // Stelle
+            setInterval(() => {
+                const star = document.createElement('div');
+                star.className = 'star';
+                star.style.width = Math.random() * 4 + 1 + 'px';
+                star.style.height = star.style.width;
+                star.style.left = '50%'; star.style.top = '50%';
+                const angle = Math.random() * Math.PI * 2;
+                star.style.setProperty('--tx', `${Math.cos(angle) * 1500}px`);
+                star.style.setProperty('--ty', `${Math.sin(angle) * 1500}px`);
+                galaxy.appendChild(star);
+                setTimeout(() => star.remove(), 4000);
+            }, 30);
+
+            // Nomi filosofi
+            let pIndex = 0;
+            setInterval(() => {
+                const p = document.createElement('div');
+                p.className = 'philosopher';
+                p.innerText = philosophers[pIndex];
+                p.style.left = '50%'; p.style.top = '50%';
+                const angle = Math.random() * Math.PI * 2;
+                p.style.setProperty('--tx', `${Math.cos(angle) * 800}px`);
+                p.style.setProperty('--ty', `${Math.sin(angle) * 800}px`);
+                p.style.color = ['#fbbf24', '#ffffff', '#a78bfa', '#93c5fd'][Math.floor(Math.random() * 4)];
+                galaxy.appendChild(p);
+                pIndex = (pIndex + 1) % philosophers.length;
+                setTimeout(() => p.remove(), 5500);
+            }, 900);
+        }
+    </script>
+</body>
+</html>
